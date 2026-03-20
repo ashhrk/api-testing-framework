@@ -1,0 +1,36 @@
+{
+  "name": "api-testing-framework",
+  "version": "1.0.0",
+  "description": "Production-grade API testing framework using Postman collections, Newman CLI runner, and HTML reporting. Covers Crypto/Blockchain and Admin/Backend API test suites.",
+  "author": "Ashish Kumar Harinkhede <ashhrk@github>",
+  "license": "MIT",
+  "scripts": {
+    "test": "node scripts/run-tests.js",
+    "test:crypto": "newman run postman/crypto-api-collection.json --environment postman/environment.json --reporters cli,htmlextra --reporter-htmlextra-export newman-reports/crypto-report.html",
+    "test:ci": "newman run postman/crypto-api-collection.json --environment postman/environment.json --reporters cli,json --reporter-json-export newman-reports/ci-results.json",
+    "report:open": "open newman-reports/*.html || xdg-open newman-reports/*.html",
+    "install:check": "newman --version && echo '✅ Newman is installed'"
+  },
+  "dependencies": {
+    "newman": "^6.1.0",
+    "newman-reporter-htmlextra": "^1.23.1"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "api-testing",
+    "postman",
+    "newman",
+    "crypto-api",
+    "blockchain",
+    "web3",
+    "qa",
+    "automation",
+    "testing"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ashhrk/api-testing-framework"
+  }
+}

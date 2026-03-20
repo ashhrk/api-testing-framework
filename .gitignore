@@ -1,0 +1,7 @@
+node_modules/
+newman-reports/*.html
+newman-reports/*.json
+.env
+.env.local
+*.log
+.DS_Store

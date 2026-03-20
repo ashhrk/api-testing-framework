@@ -1,0 +1,421 @@
+{
+  "info": {
+    "name": "Crypto & Blockchain API Test Suite",
+    "_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "description": "Comprehensive API test suite covering Crypto market data, token info, blockchain transactions, and Admin/Backend portal APIs. Built by Ashish Kumar Harinkhede — Senior QA Engineer.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "https://api.coingecko.com/api/v3" },
+    { "key": "admin_base_url", "value": "https://jsonplaceholder.typicode.com" },
+    { "key": "coin_id", "value": "bitcoin" },
+    { "key": "vs_currency", "value": "usd" }
+  ],
+  "item": [
+    {
+      "name": "🪙 Crypto Market APIs",
+      "item": [
+        {
+          "name": "GET - Ping / Health Check",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response time < 3000ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                  "});",
+                  "pm.test('API is alive', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.gecko_says).to.include('(V3) To the Moon!');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/ping",
+            "description": "Health check to verify API availability before running the full suite."
+          }
+        },
+        {
+          "name": "GET - Bitcoin Price (USD)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response has bitcoin data', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('bitcoin');",
+                  "});",
+                  "pm.test('Bitcoin price is a positive number', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.bitcoin.usd).to.be.a('number').and.above(0);",
+                  "});",
+                  "pm.test('Response time < 3000ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                  "});",
+                  "// Store price for chained test",
+                  "const price = pm.response.json().bitcoin.usd;",
+                  "pm.collectionVariables.set('bitcoin_price', price);",
+                  "console.log('Bitcoin price captured: $' + price);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/simple/price?ids=bitcoin&vs_currencies={{vs_currency}}&include_market_cap=true&include_24hr_change=true",
+              "host": ["{{base_url}}"],
+              "path": ["simple", "price"],
+              "query": [
+                { "key": "ids", "value": "bitcoin" },
+                { "key": "vs_currencies", "value": "{{vs_currency}}" },
+                { "key": "include_market_cap", "value": "true" },
+                { "key": "include_24hr_change", "value": "true" }
+              ]
+            },
+            "description": "Fetch live Bitcoin price in USD including market cap and 24hr change."
+          }
+        },
+        {
+          "name": "GET - Top 10 Coins by Market Cap",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Returns array of coins', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.be.an('array');",
+                  "});",
+                  "pm.test('Returns exactly 10 coins', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.length).to.equal(10);",
+                  "});",
+                  "pm.test('Each coin has required fields', function () {",
+                  "    const json = pm.response.json();",
+                  "    json.forEach(function(coin) {",
+                  "        pm.expect(coin).to.have.property('id');",
+                  "        pm.expect(coin).to.have.property('symbol');",
+                  "        pm.expect(coin).to.have.property('current_price');",
+                  "        pm.expect(coin).to.have.property('market_cap');",
+                  "    });",
+                  "});",
+                  "pm.test('Bitcoin is in top 10', function () {",
+                  "    const json = pm.response.json();",
+                  "    const ids = json.map(c => c.id);",
+                  "    pm.expect(ids).to.include('bitcoin');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/coins/markets?vs_currency={{vs_currency}}&order=market_cap_desc&per_page=10&page=1",
+              "host": ["{{base_url}}"],
+              "path": ["coins", "markets"],
+              "query": [
+                { "key": "vs_currency", "value": "{{vs_currency}}" },
+                { "key": "order", "value": "market_cap_desc" },
+                { "key": "per_page", "value": "10" },
+                { "key": "page", "value": "1" }
+              ]
+            },
+            "description": "Fetch top 10 coins ranked by market cap. Validates schema and data integrity."
+          }
+        },
+        {
+          "name": "GET - Coin Detail (Bitcoin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response has correct coin id', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.id).to.equal('bitcoin');",
+                  "});",
+                  "pm.test('Symbol is btc', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.symbol).to.equal('btc');",
+                  "});",
+                  "pm.test('Has market data block', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('market_data');",
+                  "    pm.expect(json.market_data).to.have.property('current_price');",
+                  "});",
+                  "pm.test('Content-Type is JSON', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/coins/{{coin_id}}",
+            "description": "Fetch complete detail for Bitcoin including market data, community stats, developer info."
+          }
+        },
+        {
+          "name": "GET - Invalid Coin ID (Negative Test)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Returns 404 for invalid coin', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test('Error message is present', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('error');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/coins/this-coin-does-not-exist-xyz123",
+            "description": "Negative test — validates correct 404 error handling for non-existent coin IDs."
+          }
+        },
+        {
+          "name": "GET - Global Crypto Market Stats",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Has global data object', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('data');",
+                  "});",
+                  "pm.test('Total market cap is positive', function () {",
+                  "    const data = pm.response.json().data;",
+                  "    pm.expect(data.total_market_cap.usd).to.be.above(0);",
+                  "});",
+                  "pm.test('Active cryptocurrencies count is positive', function () {",
+                  "    const data = pm.response.json().data;",
+                  "    pm.expect(data.active_cryptocurrencies).to.be.above(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/global",
+            "description": "Fetch global crypto market statistics including total market cap and BTC dominance."
+          }
+        }
+      ]
+    },
+    {
+      "name": "🔧 Admin & Backend APIs",
+      "item": [
+        {
+          "name": "GET - Fetch All Users",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Returns array of users', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.be.an('array');",
+                  "});",
+                  "pm.test('Each user has id, name and email', function () {",
+                  "    const json = pm.response.json();",
+                  "    json.forEach(function(user) {",
+                  "        pm.expect(user).to.have.property('id');",
+                  "        pm.expect(user).to.have.property('name');",
+                  "        pm.expect(user).to.have.property('email');",
+                  "    });",
+                  "});",
+                  "// Store first user id for chained tests",
+                  "pm.collectionVariables.set('user_id', pm.response.json()[0].id);",
+                  "pm.test('Response time < 2000ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{admin_base_url}}/users",
+            "description": "Fetch all users from admin portal. Validates schema and stores user_id for chained tests."
+          }
+        },
+        {
+          "name": "GET - Fetch Single User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('User id matches requested id', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.id).to.equal(parseInt(pm.collectionVariables.get('user_id')));",
+                  "});",
+                  "pm.test('User has all required fields', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.all.keys('id','name','username','email','address','phone','website','company');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{admin_base_url}}/users/{{user_id}}",
+            "description": "Fetch a specific user by ID. Uses chained variable from previous test."
+          }
+        },
+        {
+          "name": "POST - Create New User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test('Response contains created user data', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.name).to.equal('Ashish QA Engineer');",
+                  "    pm.expect(json.email).to.equal('ashish.qa@web3test.com');",
+                  "});",
+                  "pm.test('New user has an assigned id', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('id');",
+                  "});",
+                  "pm.collectionVariables.set('new_user_id', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{admin_base_url}}/users",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ashish QA Engineer\",\n  \"username\": \"ashhrk\",\n  \"email\": \"ashish.qa@web3test.com\",\n  \"role\": \"qa_engineer\",\n  \"department\": \"Quality Assurance\"\n}"
+            },
+            "description": "Create a new user in the admin portal. Validates 201 response and returned payload."
+          }
+        },
+        {
+          "name": "PUT - Update User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Updated name is reflected', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.name).to.equal('Ashish K. Harinkhede');",
+                  "});",
+                  "pm.test('Response time < 2000ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "url": "{{admin_base_url}}/users/1",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 1,\n  \"name\": \"Ashish K. Harinkhede\",\n  \"username\": \"ashhrk\",\n  \"email\": \"ashish.qa@web3test.com\"\n}"
+            },
+            "description": "Full update of a user record. Validates updated fields in response."
+          }
+        },
+        {
+          "name": "DELETE - Remove User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response body is empty object', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.deep.equal({});",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": "{{admin_base_url}}/users/1",
+            "description": "Delete a user from the admin portal. Validates 200 response and empty body."
+          }
+        },
+        {
+          "name": "GET - Unauthorised Access (Negative Test)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Non-existent resource returns 404', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test('Response time acceptable even for errors', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{admin_base_url}}/users/99999",
+            "description": "Negative test — validates 404 for non-existent user ID. Tests error handling robustness."
+          }
+        }
+      ]
+    }
+  ]
+}

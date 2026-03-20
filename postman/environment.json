@@ -1,0 +1,49 @@
+{
+  "id": "env-ashhrk-api-testing",
+  "name": "Crypto & Admin API - Environment",
+  "values": [
+    {
+      "key": "base_url",
+      "value": "https://api.coingecko.com/api/v3",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "admin_base_url",
+      "value": "https://jsonplaceholder.typicode.com",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "vs_currency",
+      "value": "usd",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "coin_id",
+      "value": "bitcoin",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "user_id",
+      "value": "",
+      "enabled": true,
+      "type": "any"
+    },
+    {
+      "key": "new_user_id",
+      "value": "",
+      "enabled": true,
+      "type": "any"
+    },
+    {
+      "key": "bitcoin_price",
+      "value": "",
+      "enabled": true,
+      "type": "any"
+    }
+  ],
+  "_postman_variable_scope": "environment"
+}
